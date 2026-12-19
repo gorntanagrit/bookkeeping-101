@@ -321,6 +321,10 @@
     titleEl.textContent = cur.getAttribute('data-title');
     if (cur !== secs[0]) { try { localStorage.setItem('bk101.last', cur.id); } catch (e) {} }   // the cover offers to continue here next time
     countEl.innerHTML = cur.getAttribute('data-n') + '<span class="cof"> ' + T.of + ' </span><span class="csl">/</span>' + total;
+    // the bar at the top takes the palette of the part you are reading
+    var cs = getComputedStyle(cur);
+    ['--paper', '--ink', '--ink-2', '--ink-3', '--red', '--hair', '--wash', '--on-accent'].forEach(function(v){ navbar.style.setProperty(v, cs.getPropertyValue(v)); });
+    navbar.style.setProperty('--bar', 'color-mix(in srgb,' + cs.getPropertyValue('--paper') + ' 86%,transparent)');
     var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var tc = document.querySelector('meta[name="theme-color"]' + (dark ? '[media*="dark"]' : '[media*="light"]'));
     if (tc) tc.setAttribute('content', cur.getAttribute(dark ? 'data-skyd' : 'data-sky'));

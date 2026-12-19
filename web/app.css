@@ -980,3 +980,33 @@ ol.steps li ul li{padding-left:0}
 }
 @media print{body.rail{padding-left:0}body.rail .drawer{display:none!important}}
 .drawer .list a .no{font-family:var(--display);font-weight:400;font-size:1.0625rem;color:var(--red);text-align:left}
+
+/* ═════ each part's sky is its whole palette (20 Dec): paper, cards, inks, rules, accent, step bar and skeletons follow the time of day.
+   From dusk the part is dark even in light mode; in dark mode every part uses its sky's deep twin. Colours come from web.py palette(). */
+.pal{--paper:var(--p-paper);--paper-2:var(--p-paper2);--card:var(--p-card);--ink:var(--p-ink);--ink-2:var(--p-ink2);--ink-3:var(--p-ink3);
+  --hair:var(--p-hair);--grid:var(--p-grid);--red:var(--p-acc);--wash:var(--p-wash);--on-accent:var(--p-on);--arrow:var(--p-arrow);--bowl:var(--p-bowl);
+  --secTint:var(--p-paper);--bar:color-mix(in srgb,var(--p-paper) 84%,transparent);color:var(--ink)}
+@media (prefers-color-scheme:dark){.pal{--paper:var(--pd-paper);--paper-2:var(--pd-paper2);--card:var(--pd-card);--ink:var(--pd-ink);--ink-2:var(--pd-ink2);--ink-3:var(--pd-ink3);
+  --hair:var(--pd-hair);--grid:var(--pd-grid);--red:var(--pd-acc);--wash:var(--pd-wash);--on-accent:var(--pd-on);--arrow:var(--pd-arrow);--bowl:var(--pd-bowl);
+  --secTint:var(--pd-paper);--bar:color-mix(in srgb,var(--pd-paper) 84%,transparent)}}
+.sec.pal{background:var(--paper)}
+.doc>.pagefoot.pal{background:var(--paper);color:var(--ink-3);margin:0;max-width:none;padding:20px max(20px,calc((100% - var(--col)) / 2)) calc(28px + env(safe-area-inset-bottom))}
+.doc{padding-bottom:0}
+.sec.skel-on .sk,.sk-body .sk,.sec.skel-on .sk-body{--sk1:color-mix(in srgb,var(--ink) 7%,transparent);--sk2:color-mix(in srgb,var(--ink) 14%,transparent)}
+.chp.dr i{color:var(--arrow)}
+.scalesvg .sbowl{fill:var(--bowl)}
+.eqkey .kl,.bar .bl{background:color-mix(in srgb,var(--ink) 52%,transparent)}.eqkey .ke,.bar .be{background:color-mix(in srgb,var(--ink) 28%,transparent)}
+.slot{border-color:var(--ink-3)}
+svg.chart .b1{fill:color-mix(in srgb,var(--ink) 30%,transparent)}.lg.b1{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+.bdg.red,table.mx td.nb .sg,.simchip,.costblk{color:var(--on-accent)}
+/* night parts in light mode get the same content tweaks dark mode has */
+.sec.dk :is(.tacct .tn,.fstep,.fc,.sc,.mo,.scale.enh .pan,ol.steps li){border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+.sec.dk :is(.tot,table.t.tb tr.tot td){border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+.sec.dk :is(.costblk,.bdg.red){background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--red);color:var(--red)!important}
+.sec.dk .bar .ba{background:var(--ink-3)}
+.sec{transition:none}
+/* each part fades into the next part's sky at its foot */
+.sec.pal::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,var(--nt,transparent))}
+@media (prefers-color-scheme:dark){.sec.pal::after{background:linear-gradient(180deg,transparent,var(--ntd,transparent))}}
+.sec.skel-on.pal::after{display:none}
+@media print{.sec.pal::after{display:none}}
