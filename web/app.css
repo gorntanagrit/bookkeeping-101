@@ -641,7 +641,7 @@ table.mx .chp,table.am .chp,.acts .chp{white-space:normal;max-width:100%}
 .tacct .tb{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .tacct .tl2,.tacct .bal{flex-wrap:wrap;column-gap:8px}
 .tacct .tl2 b,.tacct .bal>:last-child{margin-left:auto;white-space:nowrap}
-.bdg,.fk,.hk,.oh,.src,.yes,.no,.lg2,code.c,.flow i,#flow .content i,table small,.ch.cell,.lg2 .coin{font-size:max(11px,.6875rem)!important}
+.bdg,.fk,.hk,.oh,.src,.content .yes,.content .no,.lg2,code.c,.flow i,#flow .content i,table small,.ch.cell,.lg2 .coin{font-size:max(11px,.6875rem)!important}
 .skip{min-height:44px;display:inline-flex;align-items:center}
 @media (prefers-color-scheme:dark){.chp.dr i{color:#9E4614}}
 .pz .sec:not(.vis) *,.pz .sec:not(.vis)::before,.pz .sec:not(.vis)::after{animation-play-state:paused!important}
@@ -834,3 +834,149 @@ body.shot .sec [data-s],body.printing .sec [data-s]{animation:none!important}
 .helpfoot{padding:10px 20px calc(12px + env(safe-area-inset-bottom))}
 .helpdlg{max-height:min(92vh,780px);max-height:min(92dvh,780px)}
 .helpfoot .nw{white-space:nowrap}
+/* five businesses: one row of five in Contents; labels may take two lines */
+.seg{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg button{padding:5px 1px;font-size:.75rem;line-height:1.15;text-align:center}
+.seg button span{max-width:100%}
+/* ═════ the balance scale (part 5), drawn (web only; the slideshow keeps its own) ═════ */
+.scale.enh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 16px;height:auto;min-height:0;align-items:start}
+.scale.enh>.post,.scale.enh>.base,.scale.enh>.beam,.scale.enh>.pivot,.scale.enh .pan::before{display:none}
+.scale.enh .pan{position:static;width:auto;left:auto;top:auto;margin:0;transform:none!important;animation:none!important;border-top:2px solid var(--ink);background:var(--card);border-radius:0 0 12px 12px}
+.scale.enh .ptot{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.scale.enh .ptot b.on{animation:none}
+.scalewrap{grid-column:1 / -1}
+.scalesvg{display:block;width:100%;max-width:560px;margin:0 auto;overflow:visible}
+.scalesvg .spost,.scalesvg .sbase,.scalesvg .sbeam rect,.scalesvg .send,.scalesvg .sbowl{fill:var(--ink)}
+.scalesvg .spiv{fill:var(--red)}
+.scalesvg .sstr{fill:none;stroke:var(--ink-3);stroke-width:1.5}
+.scalesvg .coin{fill:var(--red);stroke:var(--paper);stroke-width:1.6;opacity:0;transform:translateY(-22px);transform-box:fill-box}
+.scalesvg .coin.on{opacity:1;transform:none}
+.scalesvg .stot{font-family:var(--display);font-size:30px;fill:var(--ink);text-anchor:middle;font-variant-numeric:tabular-nums}
+.scalesvg .sbeam{transform-box:view-box;transform-origin:300px 44px}
+.scalesvg .span{transform-box:view-box}
+@media (prefers-reduced-motion:no-preference){
+  .scalesvg .sbeam,.scalesvg .span{transition:transform .75s var(--ease-move)}
+  .scalesvg .coin{transition:opacity .25s ease,transform .45s var(--ease-out)}
+}
+@media (prefers-color-scheme:dark){.scalesvg .sbowl{fill:var(--ink-2)}}
+/* depreciation chart: the year's value shows as one readout in the empty top-right corner (the line falls left to right, so labels
+   placed by each point covered the line); the newest point turns accent; the yearly bars are easier to see */
+svg.depchart.compact .tip[data-only="0"]{transform:translate(186px,-26px)}svg.depchart.compact .tip[data-only="1"]{transform:translate(178px,-1.6px)}
+svg.depchart.compact .tip[data-only="2"]{transform:translate(120px,-27.2px)}svg.depchart.compact .tip[data-only="3"]{transform:translate(62px,-52.8px)}
+svg.depchart.compact .tip[data-only="4"]{transform:translate(4px,-78.4px)}svg.depchart.compact .tip[data-only="5"]{transform:translate(-6px,-104px)}
+svg.depchart.wide .tip[data-only="0"]{transform:translate(404px,2px)}svg.depchart.wide .tip[data-only="1"]{transform:translate(358px,30px)}
+svg.depchart.wide .tip[data-only="2"]{transform:translate(256px,0px)}svg.depchart.wide .tip[data-only="3"]{transform:translate(154px,-30px)}
+svg.depchart.wide .tip[data-only="4"]{transform:translate(52px,-60px)}svg.depchart.wide .tip[data-only="5"]{transform:translate(-4px,-90px)}
+svg.depchart .pt.now{fill:var(--red)}
+svg.depchart .xb{opacity:.42}
+
+/* ═════ design & layout review (10 sessions, 20 Dec) ═════ */
+/* D1 · one column, one reading measure. Every layer starts on the content column (1040 px wide on desktop);
+   running text stops at ~68 characters; headings break evenly, paragraphs avoid a lone last word. */
+:root{--col:1040px;--measure:68ch}   /* ch follows each element's own text size */
+.sec>.hero{padding-left:max(20px,calc((100% - var(--col)) / 2),env(safe-area-inset-left));padding-right:max(20px,calc((100% - var(--col)) / 2),env(safe-area-inset-right))}
+.doc>.pagefoot{box-sizing:content-box;max-width:var(--col)}
+@media (min-width:1100px){.sec>.tnotes{box-sizing:content-box;max-width:var(--col);margin-left:auto;margin-right:auto;padding-left:16px;padding-right:16px;transform:translateX(0)}
+  .sec>.tnotes{margin-left:calc((100% - var(--col)) / 2 - 16px);margin-right:calc((100% - var(--col)) / 2 - 16px)}}
+.dek,.coverweb .by,.coverweb .thsub,.tnotes p,.content>p,.content .foot,.content .gloss,.stephint,.helpdlg .hint{max-width:var(--measure)}
+.lede .headline{max-width:22em}
+.lede .headline,.place,.content h3,.helpdlg h2,.tnotes .land{text-wrap:balance}
+p,li,dd,.fdef{text-wrap:pretty}
+.coverweb .dek{max-width:var(--measure)}
+.content>.note,.flag .ft,.content .foot,.content .gloss{max-width:var(--measure)}
+.flag .ft{display:block}
+/* D2 · hero. Desktop: 7:5 grid, the vertical word at the right edge of the sky, titles spaced .14em so they keep to one line.
+   Phone: tighter rhythm around the (unchanged) sun; stat values sit on one line even when a label wraps. */
+@media (min-width:900px){
+  .hero{grid-template-columns:minmax(0,7fr) minmax(0,5fr);column-gap:40px}
+  .hero .vert{position:absolute;top:32px;right:max(20px,calc((100% - var(--col)) / 2));margin:0}
+  .hero .place{letter-spacing:.14em}
+}
+.hero .stats3>div{display:flex;flex-direction:column;justify-content:space-between}
+@media (max-width:899px){
+  .hero .orb{margin-top:-16px;margin-bottom:0}
+  .hero .when{margin:6px 0 14px}
+  .hero .stats3{padding:11px 0}
+  .hero .place{letter-spacing:.16em}
+  .hero .vert{letter-spacing:.26em}
+  .sec>.hero{padding-bottom:16px}
+}
+@media (min-width:900px){.hero .hero-top{position:static}.hero .vert{z-index:3}}
+/* D4 · two callout styles instead of eight. Neutral (.note): a 2 px muted bar on a faint tint. Key (.flag, the families' "Watch out"
+   tip, "But"): a 2 px accent bar on a 6% accent tint. Same padding and corners; the label always sits on its own small-caps line;
+   two notes in a row read as one box. The up/down cards keep their meaning in the same shape. */
+.content .note{border-left:2px solid var(--ink-3);background:color-mix(in srgb,var(--ink) 4%,transparent);padding:14px 18px;border-radius:0 10px 10px 0;font-size:.9375rem;line-height:1.5;color:var(--ink-2)}
+.content .note:has(+ .note){border-bottom-right-radius:0;padding-bottom:6px}
+.content .note+.note{margin-top:0;border-top-right-radius:0;padding-top:6px}
+.content .flag{border-left:2px solid var(--red);background:color-mix(in srgb,var(--red) 6%,transparent);padding:14px 18px;border-radius:0 10px 10px 0}
+.content .flag .fk,.content .flag.slim .fk{display:block;margin:0 0 5px;font-size:max(11px,.6875rem);letter-spacing:.14em}
+.content .flag.slim .ft{display:block;font-size:.9375rem;line-height:1.5}
+.content .flag .ft{font-size:.9375rem;line-height:1.5}
+.content .tip{border-top:0;margin-top:14px;padding:12px 16px;border-left:2px solid var(--red);background:color-mix(in srgb,var(--red) 6%,transparent);border-radius:0 10px 10px 0;font-size:.9375rem;line-height:1.5}
+.content .tip b{display:block;margin-bottom:3px;font-size:max(11px,.6875rem);letter-spacing:.14em;text-transform:uppercase}
+.content .ud{padding:14px 16px 12px;border-radius:0 10px 10px 0}
+.content .ud.up,.content .ud.dn{border-left-width:2px}
+/* D5 · tags, codes, Thai inside Didot. One code style (mono .86em, muted, no box in tables/lists; a soft chip in running text);
+   Dr/Cr tags: 4 px corners, semibold, kept on one line on wide screens; Thai letters and ฿ inside English Didot headings use a light
+   Thai face sized to Didot (they fell back to a heavier Prompt). */
+@font-face{font-family:"BK Display Thai";font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/prompt-300.woff2) format("woff2");
+  unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC;size-adjust:92%}
+:root{--display:"Didot","Bodoni 72","BK Display Thai","Bodoni Moda",Georgia,serif}
+:lang(th){--display:"Prompt","Didot","Bodoni 72",Georgia,serif}
+.content code{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;white-space:nowrap;border-radius:4px}
+.content :is(table,ul.acc,.acl) code,.content ul.acc li code{background:none;padding:0;color:var(--ink-3)}
+.content p code,.content li:not(.acc li) code,.content .ft code,.content .note code{background:color-mix(in srgb,var(--ink) 6%,transparent);padding:1px 5px;color:var(--ink-2)}
+.chp{border-radius:4px;padding:2px 8px;font-weight:600;font-variant-numeric:tabular-nums}
+table.am .chp,table.mx .chp{white-space:normal;max-width:100%;line-height:1.3;padding:3px 7px}   /* tags stay inside their column and wrap there when long */
+/* D6 · phone layouts. The equation's two entry lists stack under the drawn scale; T-account rows keep the amount on the label's
+   line (grid) and only drop it below on the narrowest screens; a lone last card or button spans the row instead of sitting alone. */
+@media (max-width:479px){.scale.enh{grid-template-columns:minmax(0,1fr)}.scale.enh .pan{border-radius:0 0 12px 12px}}
+.tacct .tb>div{container-type:inline-size}
+@container (min-width:210px){.tacct .tl2{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:baseline}.tacct .tl2 b{margin-left:0}}   /* side wide enough: amount stays on the label line */
+@media (max-width:759px){.fam5>:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:900px) and (max-width:1279px){.simbtns button:last-child:nth-child(4n+1){grid-column:1/-1}}
+@media (max-width:899px){.simbtns button:last-child:nth-child(3n+1){grid-column:1/-1}}
+/* D7 · desktop tables and numbered steps. Journal-style tables stop at ~56rem so amounts sit near their accounts; the activities
+   table gives the activity column room; numbered steps put the numeral in a left gutter beside the title (not on its own line). */
+.content table.je{max-width:56rem}
+.content table.je th.n,.content table.je td.n{width:7.5rem}
+@media (min-width:900px){table.am th:nth-child(2){width:15rem!important}}
+ol.steps li{position:relative;padding-left:3.1rem}
+ol.steps li::before{position:absolute;left:0;top:8px;font-size:2.5rem;line-height:1;margin:0}
+ol.steps li ul li{padding-left:0}
+/* D8 · cover. The course title is the hero's; the business picker is the compact five-option switch with one describing line,
+   so the start buttons come up; the simulator's hero describes the activities instead of final totals. */
+.ctxpick{margin:20px 0 6px}
+.ctxpick .seg{max-width:34rem}
+.ctxpick .seg button{min-height:60px;font-size:.8125rem}
+.ctxdesc{margin:10px 0 0;font-size:.9375rem;line-height:1.45;color:var(--ink-2);max-width:var(--measure)}
+.ctxdesc b{color:var(--ink);font-weight:600}
+#cover .lede .headline:empty{display:none}
+/* D9 · dark mode. A warm near-black page; skies keep their hue (web.py deep()); heavy rules at 45%; filled peach blocks become
+   accent outlines so they are no longer the brightest thing on screen. */
+@media (prefers-color-scheme:dark){
+  :root{--paper:#1C1B1A;--paper-2:#252422;--card:rgba(255,255,255,.05);--hair:rgba(255,255,255,.11);--grid:rgba(255,255,255,.06);--bar:rgba(28,27,26,.82);--stage:#1C1B1A;--on-accent:#1C1B1A}
+  .tacct .tn,.fstep,.fc,.sc,.mo,.scale.enh .pan,ol.steps li{border-color:color-mix(in srgb,var(--ink) 45%,transparent)}
+  .tot,table.t.tb tr.tot td{border-color:color-mix(in srgb,var(--ink) 55%,transparent)}
+  .costblk,.bdg.red{background:transparent!important;box-shadow:inset 0 0 0 1.5px var(--red);color:var(--red)!important}
+  .bar .ba{background:var(--ink-3)}
+}
+/* D10 · Contents. One-line rows (number + title), one 16 px inset, chapter headers that stay while the list scrolls, How to Use as a
+   quiet link. From 1280 px it is a fixed side rail (not modal): the page moves right and the empty margins go. */
+.drawer .list a{min-height:46px;padding:6px 16px;grid-template-columns:30px minmax(0,1fr) 12px;gap:8px}
+.drawer .list a .d{display:none}
+.drawer .group{margin:10px 0}
+.drawer .group h2{position:sticky;top:var(--dh,64px);z-index:1;margin:0;padding:8px 16px 6px;background:var(--paper)}
+.drawer .ctxseg{margin:14px 16px 4px}
+.openhelp{width:auto;margin:6px 16px 4px;padding:0 4px;min-height:44px;background:transparent;font-size:.9375rem}
+.openhelp span{width:22px;height:22px}
+@media (prefers-color-scheme:dark){.drawer{background:#252422}.drawer .group h2{background:#252422}}
+@media (min-width:1280px){
+  body.rail{padding-left:300px}
+  body.rail .drawer{transform:none!important;width:300px;box-shadow:none;border-right:.5px solid var(--hair);z-index:20;transition:none}
+  body.rail .backdrop,body.rail .drawer .closenav,body.rail .navbar .navbtn{display:none!important}
+  body.rail .drawer .list a::after{display:none}
+  body.rail .drawer .list a[aria-current]{background:var(--wash)}
+}
+@media print{body.rail{padding-left:0}body.rail .drawer{display:none!important}}
+.drawer .list a .no{font-family:var(--display);font-weight:400;font-size:1.0625rem;color:var(--red);text-align:left}

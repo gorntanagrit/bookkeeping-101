@@ -51,6 +51,7 @@
       if (!quiet && k === n) { el.classList.remove('cue'); void el.offsetWidth; el.classList.add('cue'); setTimeout(function(){ el.classList.remove('cue'); }, 1300); }   // the wash follows a tap only
     });
     each(sec.querySelectorAll('[data-only]'), function(el){ el.classList.toggle('on', el.getAttribute('data-only').split(',').indexOf(String(n)) >= 0); });
+    if (sec._onStep) sec._onStep(n, prev, quiet);
     var bar = sec.querySelector('.stepbar');
     if (bar && max) {
       var d = ''; for (var k = 1; k <= max; k++) d += '<i class="' + (k <= n ? 'on' : '') + '"></i>';
@@ -90,12 +91,62 @@
       bar.querySelector('.stepnext').addEventListener('click', function(){ var fwd = sec._step < max; paint(sec, fwd ? sec._step + 1 : 0); if (fwd) showNew(sec); });
       bar.querySelector('.stepall').addEventListener('click', function(){ paint(sec, max); bar.querySelector('.stepnext').focus({preventScroll: true}); });   // Show All disables itself: keep focus in the bar
     }
+    initScale(sec);
     paint(sec, Math.min(sec._keepStep || 0, max), true); sec._keepStep = 0;   // a business switch keeps the step you were on
     fitWide(sec);
     var sim = sec.querySelector('#simbox');
     if (sim && window.initSim) sec._sim = window.initSim(sim, reduce);
     each(sec.querySelectorAll('.opennav'), function(b){ b.addEventListener('click', openNav); });
     each(sec.querySelectorAll('a[href^="#"]'), function(a){ a.addEventListener('click', function(ev){ var k = a.getAttribute('href').slice(1); if (document.getElementById(k)) { ev.preventDefault(); goTo(k, true); } }); });
+  }
+
+  // ── the balance scale (part 5): a drawn scale whose pans hang from the beam ends and hold a stack of coins per side.
+  // Totals come from the part's own text (each step's total per side), so every business and language works.
+  // Step forward: the assets side gets its coins and the beam tips; a second later the other side catches up and it levels.
+  var SC = {cx: 300, py: 44, half: 214, hang: 104, coins: 12};
+  function initScale(sec){
+    var sc = sec.querySelector('.scale'); if (!sc || sc.querySelector('.scalesvg')) return;
+    var num = function(el){ return el ? (+el.textContent.replace('−', '-').replace(/[^\d.\-]/g, '') || 0) : 0; };
+    var TL = [], TR = [], k, mx = 0;
+    for (k = 0; k <= (sec._max || 0); k++) {
+      TL[k] = num(sc.querySelector('.pl .ptot [data-only="' + k + '"]')); TR[k] = num(sc.querySelector('.pr .ptot [data-only="' + k + '"]'));
+      mx = Math.max(mx, Math.abs(TL[k]), Math.abs(TR[k]));
+    }
+    if (!mx) return;
+    function pan(side, x){
+      var c = '', i; for (i = 0; i < SC.coins; i++) c += '<ellipse class="coin" cx="' + x + '" cy="' + (SC.py + SC.hang - 9 - i * 6.5) + '" rx="38" ry="8.5"/>';
+      return '<g class="span s' + side + '"><path class="sstr" d="M' + x + ' ' + SC.py + 'L' + (x - 66) + ' ' + (SC.py + SC.hang) + 'M' + x + ' ' + SC.py + 'L' + (x + 66) + ' ' + (SC.py + SC.hang) + '"/>' +
+        '<g class="coins">' + c + '</g><path class="sbowl" d="M' + (x - 74) + ' ' + (SC.py + SC.hang) + 'h148a74 20 0 0 1-148 0z"/>' +
+        '<text class="stot" x="' + x + '" y="' + (SC.py + SC.hang + 58) + '">0</text></g>';
+    }
+    var w = document.createElement('div'); w.className = 'scalewrap';
+    w.innerHTML = '<svg class="scalesvg" viewBox="0 0 600 230" aria-hidden="true" focusable="false">' +
+      '<path class="sbase" d="M246 222h108l-16-14h-76z"/><rect class="spost" x="296.5" y="' + SC.py + '" width="7" height="166" rx="3.5"/>' +
+      pan('l', SC.cx - SC.half) + pan('r', SC.cx + SC.half) +
+      '<g class="sbeam"><rect x="' + (SC.cx - SC.half - 6) + '" y="' + (SC.py - 3) + '" width="' + (SC.half * 2 + 12) + '" height="6" rx="3"/>' +
+      '<circle class="send" cx="' + (SC.cx - SC.half) + '" cy="' + SC.py + '" r="4.5"/><circle class="send" cx="' + (SC.cx + SC.half) + '" cy="' + SC.py + '" r="4.5"/>' +
+      '<circle class="spiv" cx="' + SC.cx + '" cy="' + SC.py + '" r="9"/></g></svg>';
+    sc.insertBefore(w, sc.firstChild); sc.classList.add('enh');
+    var svg = w.firstChild, beam = svg.querySelector('.sbeam'), pl = svg.querySelector('.sl'), pr = svg.querySelector('.sr');
+    function side(g, total, animate){
+      var n = total > 0 ? Math.max(1, Math.round(total / mx * SC.coins)) : 0, coins = g.querySelectorAll('.coin'), had = g._n || 0;
+      each(coins, function(c, i){ c.style.transitionDelay = animate && i >= had ? ((i - had) * 55) + 'ms' : '0ms'; c.classList.toggle('on', i < n); });
+      g._n = n; g.querySelector('.stot').textContent = (total < 0 ? '−' : '') + Math.abs(total).toLocaleString('en-US');
+    }
+    function tilt(deg){   // pans follow the beam ends exactly, so they never come away from it
+      var r = deg * Math.PI / 180, dx = SC.half * (1 - Math.cos(r)), dy = SC.half * Math.sin(r);
+      beam.style.transform = 'rotate(' + deg + 'deg)';
+      pl.style.transform = 'translate(' + dx + 'px,' + (-dy) + 'px)'; pr.style.transform = 'translate(' + (-dx) + 'px,' + dy + 'px)';
+    }
+    sec._onStep = function(n, prev, quiet){
+      clearTimeout(sc._t);
+      if (quiet || reduce || n !== prev + 1) { side(pl, TL[n], false); side(pr, TR[n], false); tilt(0); return; }
+      side(pl, TL[n], true);
+      var d = TL[n] - TR[prev];
+      tilt(d === 0 ? 0 : -Math.sign(d) * (3 + 3 * Math.min(1, Math.abs(d) / mx)));   // the heavier side goes down
+      sc._t = setTimeout(function(){ side(pr, TR[n], true); tilt(0); }, 1000);   // the matching entry lands: level again
+    };
+    side(pl, TL[sec._step || 0], false); side(pr, TR[sec._step || 0], false);
   }
 
   // ── a block wider than the page (big text, long numbers) scrolls sideways instead of being cut off
@@ -142,8 +193,8 @@
     });
     return sec._loading;
   }
-  // ── example business: retail / dive / energy. Parts marked data-vary load the chosen business's examples.
-  var CTXS = ['retail', 'dive', 'energy'];
+  // ── example business (retail, restaurant, event, dive, energy). Parts marked data-vary load the chosen business's examples.
+  var CTXS = Object.keys(JSON.parse(doc.getAttribute('data-dirs') || '{"retail": "s"}'));   // the businesses this build offers
   var dirs = JSON.parse(doc.getAttribute('data-dirs') || '{}'), ctxNames = JSON.parse(doc.getAttribute('data-ctxnames') || '{}');
   function readCtx(){
     var m = location.search.match(/[?&]ctx=(\w+)/), c = m ? m[1] : null;
@@ -153,7 +204,11 @@
   var ctx = readCtx();
   function markCtx(){
     each(document.querySelectorAll('button[data-ctx]'), function(b){ var on = b.getAttribute('data-ctx') === ctx; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.classList.toggle('on', on); b.tabIndex = on ? 0 : -1; });   // one Tab stop per group; arrows move
-    document.documentElement.setAttribute('data-biz', ctx);   // not data-ctx: that would make every click look like a business button
+    document.documentElement.setAttribute('data-biz', ctx);
+    each(document.querySelectorAll('.ctxpick'), function(pk){   // the cover's line naming and describing the chosen business
+      var on = pk.querySelector('button[data-ctx="' + ctx + '"]'), d = pk.querySelector('.ctxdesc');
+      if (on && d) { d.textContent = ''; var bb = document.createElement('b'); bb.textContent = on.getAttribute('data-name'); d.appendChild(bb); d.appendChild(document.createTextNode(' · ' + on.getAttribute('data-desc'))); }
+    });   // not data-ctx: that would make every click look like a business button
   }
   function applySrc(){
     var shift = 0, top = barH() + 1;
@@ -196,7 +251,7 @@
   // the "Example business: … Change" label on each part opens Contents at the business switch
   document.addEventListener('click', function(ev){
     if (!ev.target.closest('.ctxbtn')) return;
-    openNav();
+    if (!isRail()) openNav();
     requestAnimationFrame(function(){ var on = drawer.querySelector('.seg [aria-checked="true"]'); if (on) { drawer.scrollTop = 0; on.focus({preventScroll: true}); } });
   });
   document.addEventListener('keydown', function(ev){
@@ -270,6 +325,7 @@
     var tc = document.querySelector('meta[name="theme-color"]' + (dark ? '[media*="dark"]' : '[media*="light"]'));
     if (tc) tc.setAttribute('content', cur.getAttribute(dark ? 'data-skyd' : 'data-sky'));
     each(drawer.querySelectorAll('a[data-key]'), function(a){ if (a.getAttribute('data-key') === curKey) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (isRail()) { var ca = drawer.querySelector('a[aria-current]'); if (ca) { var dr = drawer.getBoundingClientRect(), ar = ca.getBoundingClientRect(); if (ar.top < dr.top + 120 || ar.bottom > dr.bottom - 40) drawer.scrollTop += ar.top - dr.top - dr.height / 3; } }   // keep the current part in view
     if (history.replaceState && window.scrollY > 20) history.replaceState(null, '', '#' + curKey);
   }
   // ── keep your place when the window is resized or the phone is rotated: remember the part and how far into it you are
@@ -302,7 +358,19 @@
     if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
     else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
   }
+  // ── wide screens (≥1280 px): Contents is a fixed side rail, not a modal drawer
+  var railMQ = window.matchMedia ? window.matchMedia('(min-width:1280px)') : {matches: false};
+  function isRail(){ return document.body.classList.contains('rail'); }
+  function applyRail(){
+    var on = !!railMQ.matches;
+    document.body.classList.toggle('rail', on);
+    if (on) { document.body.classList.remove('nav-open'); drawer.hidden = false; backdrop.hidden = true; doc.inert = false; drawer.setAttribute('role', 'navigation'); drawer.removeAttribute('aria-modal'); document.removeEventListener('keydown', trap); }
+    else { drawer.setAttribute('role', 'dialog'); drawer.setAttribute('aria-modal', 'true'); if (!document.body.classList.contains('nav-open')) drawer.hidden = true; }
+    var hd = drawer.querySelector('.drawer-head'); if (hd) drawer.style.setProperty('--dh', hd.offsetHeight + 'px');
+  }
+  if (railMQ.addEventListener) railMQ.addEventListener('change', applyRail); else if (railMQ.addListener) railMQ.addListener(applyRail);
   function openNav(){
+    if (isRail()) { var c = drawer.querySelector('[aria-current]') || drawer.querySelector('a[data-key]'); if (c) c.focus({preventScroll: true}); return; }
     lastFocus = document.activeElement;
     drawer.hidden = false; backdrop.hidden = false;
     doc.inert = true;
@@ -314,6 +382,7 @@
     document.addEventListener('keydown', trap);
   }
   function closeNav(back){
+    if (isRail()) return;
     document.body.classList.remove('nav-open');
     navBtn.setAttribute('aria-expanded', 'false');
     doc.inert = false;
@@ -322,6 +391,7 @@
     if (back !== false && lastFocus) lastFocus.focus({preventScroll: true});
   }
   each(document.querySelectorAll('.navbar .opennav'), function(b){ b.addEventListener('click', openNav); });
+  applyRail();
   drawer.querySelector('.closenav').addEventListener('click', function(){ closeNav(); });
   backdrop.addEventListener('click', function(){ closeNav(); });
   each(drawer.querySelectorAll('a[data-key]'), function(a){
