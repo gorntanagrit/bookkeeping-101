@@ -1,0 +1,20 @@
+{
+ "name": "Bookkeeping 101 \u00b7 The Ledger, from Zero",
+ "short_name": "Bookkeeping",
+ "start_url": "index.html",
+ "display": "standalone",
+ "background_color": "#FBF7F1",
+ "theme_color": "#FBF7F1",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}

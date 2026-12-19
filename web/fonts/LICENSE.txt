@@ -1,0 +1,2 @@
+Prompt (Cadson Demak) and Noto Sans Thai (Google) are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org).
+Thai-script subsets downloaded from Google Fonts on 19 Dec 2026 and served with the web page.

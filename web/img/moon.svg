@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="base" cx="40%" cy="36%" r="72%">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset=".42" stop-color="#F0F1F5"/>
+      <stop offset=".78" stop-color="#D9DCE4"/>
+      <stop offset="1" stop-color="#BCC1CC"/>
+    </radialGradient>
+    <radialGradient id="limb" cx="50%" cy="50%" r="50%">
+      <stop offset=".6" stop-color="#4E5466" stop-opacity="0"/>
+      <stop offset=".88" stop-color="#4E5466" stop-opacity=".2"/>
+      <stop offset="1" stop-color="#3E4456" stop-opacity=".45"/>
+    </radialGradient>
+    <linearGradient id="crater" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8C93A2" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#B9BEC9" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity=".0"/>
+    </linearGradient>
+    <filter id="mare" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4.5"/></filter>
+    <filter id="mare2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="mottle" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .42  0 0 0 0 .45  0 0 0 0 .52  0 0 0 .55 -.18"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".95" numOctaves="2" seed="9"/>
+      <feColorMatrix values="0 0 0 0 .4  0 0 0 0 .43  0 0 0 0 .5  0 0 0 .14 0"/>
+      <feComposite in2="SourceGraphic" operator="in"/>
+    </filter>
+    <clipPath id="disc"><circle cx="100" cy="100" r="100"/></clipPath>
+  </defs>
+  <g clip-path="url(#disc)">
+    <circle cx="100" cy="100" r="100" fill="url(#base)"/>
+    <!-- large-scale mottling of the surface -->
+    <rect width="200" height="200" fill="#000" filter="url(#mottle)"/>
+    <!-- maria, the dark plains: irregular, soft-edged -->
+    <g fill="#8E95A4" opacity=".34" filter="url(#mare)">
+      <path d="M44 58 C52 40 78 36 96 44 C108 50 104 66 92 72 C84 76 88 88 76 92 C60 98 46 88 44 76 C43 70 41 64 44 58 Z"/>
+      <path d="M100 46 C114 38 136 42 140 56 C143 66 132 72 122 70 C112 69 102 62 100 46 Z"/>
+      <path d="M104 80 C118 72 146 78 156 94 C164 108 150 122 132 120 C118 119 112 110 104 104 C98 98 96 86 104 80 Z"/>
+      <path d="M66 106 C78 100 98 104 102 116 C106 128 92 138 78 136 C66 134 58 124 60 116 C61 111 62 108 66 106 Z"/>
+      <path d="M36 96 C42 90 52 92 54 102 C56 112 48 122 40 118 C34 115 32 104 36 96 Z"/>
+      <path d="M134 128 C144 124 158 128 158 138 C158 146 146 148 138 144 C132 141 130 132 134 128 Z"/>
+    </g>
+    <g fill="#9AA1AF" opacity=".18" filter="url(#mare2)">
+      <ellipse cx="80" cy="62" rx="14" ry="10"/><ellipse cx="128" cy="98" rx="14" ry="9"/><ellipse cx="84" cy="120" rx="9" ry="7"/>
+    </g>
+    <!-- craters: light from the upper left, bright rim on the lower right -->
+    <g stroke="#FFFFFF" stroke-opacity=".32" stroke-width=".7">
+      <circle cx="152" cy="72" r="8.5" fill="url(#crater)"/>
+      <circle cx="60" cy="150" r="10" fill="url(#crater)"/>
+      <circle cx="108" cy="160" r="6" fill="url(#crater)"/>
+      <circle cx="40" cy="70" r="5" fill="url(#crater)"/>
+      <circle cx="134" cy="36" r="4" fill="url(#crater)"/>
+      <circle cx="172" cy="112" r="4.5" fill="url(#crater)"/>
+      <circle cx="84" cy="30" r="3.5" fill="url(#crater)"/>
+      <circle cx="124" cy="178" r="3.5" fill="url(#crater)"/>
+      <circle cx="28" cy="126" r="3.5" fill="url(#crater)"/>
+      <circle cx="146" cy="154" r="3" fill="url(#crater)"/>
+      <circle cx="70" cy="84" r="2.6" fill="url(#crater)"/>
+    </g>
+    <!-- a young bright crater with faint rays (lower centre) and a smaller one (upper right) -->
+    <g stroke="#FFFFFF" stroke-opacity=".22" stroke-width=".7" fill="none" stroke-linecap="round">
+      <path d="M96 174 L70 200 M96 174 L84 202 M96 174 L114 202 M96 174 L128 196 M96 174 L58 166 M96 174 L134 158 M96 174 L104 132 M96 174 L80 140 M96 174 L150 176"/>
+    </g>
+    <circle cx="96" cy="174" r="3.6" fill="#FFFFFF" opacity=".9"/>
+    <circle cx="96" cy="174" r="7" fill="#FFFFFF" opacity=".18"/>
+    <circle cx="118" cy="64" r="2.4" fill="#FFFFFF" opacity=".75"/>
+    <!-- grain and limb darkening for depth -->
+    <rect width="200" height="200" fill="#000" filter="url(#grain)"/>
+    <circle cx="100" cy="100" r="100" fill="url(#limb)"/>
+  </g>
+</svg>
