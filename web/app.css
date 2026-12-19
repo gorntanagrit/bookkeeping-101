@@ -542,3 +542,94 @@ html:lang(th) body{line-height:1.62;word-break:normal;line-break:auto}
 .orb.moon .disc{width:var(--sz)}
 .orb.moon .refl{width:var(--sz)}
 .orb.moon .above::before{width:calc(var(--sz) * 1.16)}
+
+/* ═════ example business (context) selection ═════ */
+/* cover: three cards, one selected (tick + outline, not colour alone) */
+.ctxpick{margin:26px 0 8px}
+.ctxq{font-size:.8125rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 10px}
+:lang(th) .ctxq{letter-spacing:.02em;text-transform:none;font-size:.9rem}
+.ctxcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:759px){.ctxcards{grid-template-columns:minmax(0,1fr)}}
+.ctxcard{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr);grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;
+  min-height:72px;padding:12px 40px 12px 12px;border-radius:16px;border:1.5px solid var(--hair);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;
+  transition:border-color .2s,background-color .2s}
+.ctxcard .ci{grid-row:1/3;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:var(--wash);color:var(--red)}
+.ctxcard .ci svg,.seg svg,.ctxnote svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.ctxcard .cn{font-size:1.0625rem;font-weight:600;line-height:1.25}
+.ctxcard .cd{font-size:.8125rem;line-height:1.35;color:var(--ink-3)}
+.ctxcard.on{border-color:var(--red);background:var(--wash)}
+.ctxcard.on::after{content:"✓";position:absolute;right:12px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;background:var(--red);color:var(--on-accent);
+  font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.ctxcard:active{opacity:.6}
+@media (hover:hover) and (pointer:fine){.ctxcard:not(.on):hover{border-color:var(--ink-3)}}
+.ctxhint{font-size:.8125rem;color:var(--ink-3);margin:10px 0 0}
+/* Contents drawer: segmented control */
+.ctxseg{margin:14px 4px 4px}
+.segl{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin:0 0 6px 12px}
+:lang(th) .segl{letter-spacing:.02em;text-transform:none;font-size:.85rem}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:3px;border-radius:12px;background:var(--wash)}
+.seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;padding:4px 2px;border:0;border-radius:9px;background:transparent;
+  color:var(--ink-2);font:inherit;font-size:.8125rem;font-weight:500;cursor:pointer}
+.seg button.on{background:var(--paper);color:var(--ink);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.seg button.on svg{color:var(--red)}
+.seg button:active{opacity:.6}
+/* label at the top of every part whose examples follow the choice */
+.ctxnote{display:inline-flex;align-items:center;gap:8px;margin:0 0 12px;padding:5px 12px 5px 8px;border-radius:999px;background:var(--wash);
+  font-size:.8125rem;color:var(--ink-2)}
+.ctxnote svg{width:18px;height:18px;color:var(--red);flex:none}
+.ctxnote b{color:var(--ink);font-weight:600}
+
+/* ═════ animated symbol after each part's title ═════ */
+.sym{display:flex;align-items:center;gap:16px;margin:18px 0 4px}
+.sym::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--red) 40%,var(--hair)),transparent)}
+.sym svg{width:64px;height:64px;flex:none;overflow:visible;fill:none;stroke:var(--ink);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sym svg .a{stroke:var(--red)}
+.sym svg .af{fill:var(--red);stroke:none}
+.sym svg .t{fill:var(--red);stroke:none;font:600 10.5px var(--sans);letter-spacing:.02em}
+.sym svg g,.sym svg path,.sym svg circle,.sym svg rect{transform-box:fill-box}
+@media (prefers-reduced-motion:no-preference){
+  .sym svg .d{stroke-dasharray:1;stroke-dashoffset:1}
+  .sym svg .af,.sym svg .t{opacity:0}
+  .sym.in svg .d{animation:symdraw 1.3s cubic-bezier(.4,0,.2,1) forwards;animation-delay:calc(var(--k,0) * .16s)}
+  .sym.in svg .af,.sym.in svg .t{animation:symfade .5s ease forwards;animation-delay:.9s}
+  /* the loop that fits each topic starts once the drawing is done */
+  .sym.in .tilt{transform-origin:50% 0;animation:symtilt 3.6s ease-in-out 1.4s infinite}
+  .sym.in .spin{transform-origin:0 0;transform-box:view-box;animation:symspin 6s linear 1.4s infinite}
+  .sym-law.in .spin{transform-origin:32px 33px}
+  .sym-cycle.in .spin,.sym-vat.in .spin,.sym-soft.in .spin{transform-origin:32px 32px}
+  .sym-soft.in .spin{transform-origin:32px 28px}
+  .sym.in .spin.slow{animation-duration:9s}
+  .sym.in .bob{animation:symbob 2.4s ease-in-out 1.4s infinite}
+  .sym.in .pulse{transform-origin:50% 50%;animation:sympulse 2.4s ease-in-out 1.4s infinite}
+  .sym.in .pulse.p2{animation-delay:2.6s}
+  .sym.in .blink{animation:symblink 2.2s ease-in-out 1.4s infinite}
+  .sym.in .blink.seq .af:nth-child(2){animation:symblink 2.2s ease-in-out 1.8s infinite}
+  .sym.in .slideL{animation:symslideL 2.8s ease-in-out 1.4s infinite}
+  .sym.in .slideR{animation:symslideR 2.8s ease-in-out 1.4s infinite}
+  .sym.in .grow{transform-origin:50% 100%;animation:symgrow 3s ease-in-out 1.4s infinite}
+  .sym.in .travel{animation:symtravel 3s ease-in-out 1.4s infinite}
+  .sym.in .wiggle{transform-origin:50% 100%;animation:symwiggle 3.2s ease-in-out 1.4s infinite}
+  .sym.in .orbit{transform-origin:32px 32px;transform-box:view-box;animation:symspin 4s linear 1.4s infinite}
+  .sym.in .travel2{animation:symflow 4s ease-in-out 1.4s infinite}
+  .sym.in .tick{animation:symdraw 1.3s cubic-bezier(.4,0,.2,1) forwards,symtick 4.5s ease-in-out 2s infinite}
+  .sym.in .tick.t2{animation-delay:calc(var(--k,0) * .16s),2.4s}
+  .sym.in .tick.t3{animation-delay:calc(var(--k,0) * .16s),2.8s}
+  .sym-fam.in circle.d{animation:symdraw 1s ease forwards,sympop 5s ease-in-out infinite;animation-delay:calc(var(--k,0) * .16s),calc(1.4s + var(--k,0) * .3s)}
+}
+@keyframes symdraw{to{stroke-dashoffset:0}}
+@keyframes symfade{to{opacity:1}}
+@keyframes symtilt{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes symspin{to{transform:rotate(360deg)}}
+@keyframes symbob{0%,100%{transform:translateY(-3px)}50%{transform:translateY(3px)}}
+@keyframes sympulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.08);opacity:.75}}
+@keyframes symblink{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes symslideL{0%,100%{transform:translateX(3px)}50%{transform:translateX(-4px)}}
+@keyframes symslideR{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}
+@keyframes symgrow{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.82)}}
+@keyframes symtravel{0%,100%{transform:translate(0,0)}50%{transform:translate(2px,-3px)}}
+@keyframes symwiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}
+@keyframes symflow{0%{transform:translate(0,0)}20%{transform:translate(10px,-13px)}40%{transform:translate(20px,-20px)}60%{transform:translate(30px,-13px)}80%{transform:translate(40px,0)}100%{transform:translate(48px,-12px)}}
+@keyframes symtick{0%,70%,100%{stroke-dashoffset:0}80%,90%{stroke-dashoffset:1}}
+@keyframes sympop{0%,80%,100%{transform:scale(1)}88%{transform:scale(1.18)}}
+@media print{.sym svg .d{stroke-dasharray:none!important;stroke-dashoffset:0!important}.sym svg .af,.sym svg .t{opacity:1!important}.sym *{animation:none!important}}
+body.shot .sym svg .d,body.printing .sym svg .d{stroke-dasharray:none!important;stroke-dashoffset:0!important}

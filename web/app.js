@@ -15,7 +15,7 @@
   function barH(){ return navbar.getBoundingClientRect().height; }
 
   // ── animations that start when a block scrolls into view
-  var REVEAL = '.stagger, .tacct, .fam5, svg.close, .mtl, table.mx, .flow, .depchart, .hero';
+  var REVEAL = '.stagger, .tacct, .fam5, svg.close, .mtl, table.mx, .flow, .depchart, .hero, .sym';
   var revealIO = ('IntersectionObserver' in window && !reduce) ? new IntersectionObserver(function(entries){
     entries.forEach(function(en){ if (en.isIntersecting) { en.target.classList.add('in'); revealIO.unobserve(en.target); } });
   }, {rootMargin: '0px 0px -6% 0px', threshold: 0.08}) : null;
@@ -90,6 +90,63 @@
     });
     return sec._loading;
   }
+  // ── example business: retail / dive / energy. Parts marked data-vary load the chosen business's examples.
+  var CTXS = ['retail', 'dive', 'energy'];
+  var dirs = JSON.parse(doc.getAttribute('data-dirs') || '{}'), ctxNames = JSON.parse(doc.getAttribute('data-ctxnames') || '{}');
+  function readCtx(){
+    var m = location.search.match(/[?&]ctx=(\w+)/), c = m ? m[1] : null;
+    if (!c) { try { c = localStorage.getItem('bk101.ctx'); } catch (e) {} }
+    return CTXS.indexOf(c) >= 0 ? c : 'retail';
+  }
+  var ctx = readCtx();
+  function markCtx(){
+    each(document.querySelectorAll('[data-ctx]'), function(b){ var on = b.getAttribute('data-ctx') === ctx; b.setAttribute('aria-checked', on ? 'true' : 'false'); b.classList.toggle('on', on); });
+    document.documentElement.setAttribute('data-ctx', ctx);
+  }
+  function applySrc(){
+    var shift = 0, top = barH() + 1;
+    secs.forEach(function(sec){
+      if (!sec.hasAttribute('data-vary')) return;
+      var base = sec.getAttribute('data-src-base');
+      sec.setAttribute('data-src', base.replace(/^[^\/]+/, dirs[ctx] || base.split('/')[0]));
+      if (sec.getAttribute('data-loaded')) return;
+      var hp = sec.getAttribute('data-hp-' + ctx), hd = sec.getAttribute('data-hd-' + ctx);
+      var above = sec.getBoundingClientRect().bottom <= top, before = above ? sec.offsetHeight : 0;
+      if (hp) sec.style.setProperty('--hp', hp + 'px');
+      if (hd) sec.style.setProperty('--hd', hd + 'px');
+      if (above) shift += sec.offsetHeight - before;   // placeholders above you change size: keep your place
+    });
+    if (shift) window.scrollBy(0, shift);
+  }
+  function reload(sec){
+    var src = sec.getAttribute('data-src');
+    return fetch(src).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); }).then(function(text){
+      if (sec.getAttribute('data-src') !== src) return;  // the choice changed again meanwhile
+      var above = sec.getBoundingClientRect().bottom <= barH() + 1, before = sec.offsetHeight;
+      sec.innerHTML = text;
+      if (above) window.scrollBy(0, sec.offsetHeight - before);
+      setup(sec);
+    }).catch(function(){});
+  }
+  function setCtx(c){
+    if (CTXS.indexOf(c) < 0 || c === ctx) { markCtx(); return; }
+    ctx = c;
+    try { localStorage.setItem('bk101.ctx', c); } catch (e) {}
+    if (history.replaceState) history.replaceState(null, '', location.pathname + (c === 'retail' ? '' : '?ctx=' + c) + location.hash);
+    markCtx(); applySrc();
+    secs.forEach(function(sec){ if (sec.hasAttribute('data-vary') && sec.getAttribute('data-loaded')) reload(sec); });
+    var lv = document.getElementById('ctxlive'); if (lv) lv.textContent = (ctxNames[c] || c);
+  }
+  document.addEventListener('click', function(ev){ var b = ev.target.closest('[data-ctx]'); if (b) { ev.preventDefault(); setCtx(b.getAttribute('data-ctx')); } });
+  document.addEventListener('keydown', function(ev){
+    var b = ev.target.closest && ev.target.closest('[role="radiogroup"] [data-ctx]');
+    if (!b || (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft' && ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp')) return;
+    ev.preventDefault(); ev.stopPropagation();
+    var list = [].slice.call(b.parentNode.querySelectorAll('[data-ctx]')), i = list.indexOf(b) + ((ev.key === 'ArrowRight' || ev.key === 'ArrowDown') ? 1 : -1);
+    var n = list[(i + list.length) % list.length]; n.focus(); setCtx(n.getAttribute('data-ctx'));
+  }, true);
+  applySrc(); markCtx();
+
   var loadIO = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
     entries.forEach(function(en){ if (en.isIntersecting) { load(en.target); loadIO.unobserve(en.target); } });
   }, {rootMargin: '1200px 0px 1200px 0px'}) : null;
@@ -180,7 +237,7 @@
 
   // the language button keeps your place
   each(document.querySelectorAll('.langbtn, .langlink'), function(a){
-    a.addEventListener('click', function(){ a.setAttribute('href', a.getAttribute('href').split('#')[0] + (curKey ? '#' + curKey : '')); });
+    a.addEventListener('click', function(){ a.setAttribute('href', a.getAttribute('href').split(/[?#]/)[0] + (ctx !== 'retail' ? '?ctx=' + ctx : '') + (curKey ? '#' + curKey : '')); });
   });
 
   // open at the part named in the address (e.g. #dep)
