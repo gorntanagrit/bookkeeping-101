@@ -1010,3 +1010,31 @@ svg.chart .b1{fill:color-mix(in srgb,var(--ink) 30%,transparent)}.lg.b1{backgrou
 @media (prefers-color-scheme:dark){.sec.pal::after{background:linear-gradient(180deg,transparent,var(--ntd,transparent))}}
 .sec.skel-on.pal::after{display:none}
 @media print{.sec.pal::after{display:none}}
+/* ═════ full-screen slideshow ═════ */
+.presbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0 10px;border:0;border-radius:999px;background:transparent;
+  color:var(--red);font:inherit;font-size:.9375rem;font-weight:600;cursor:pointer;justify-content:center}
+.presbtn svg{flex:none}
+.presbtn:active{opacity:.55}
+@media (hover:hover) and (pointer:fine){.presbtn:hover{background:var(--wash)}}
+.presbtn .pbl{display:none}
+@container nav (min-width:44em){.presbtn .pbl{display:inline}}
+body.present .navbar,body.present .drawer,body.present .backdrop,body.present .pagefoot,body.present .skip,body.present .updbar,
+body.present .ctxnote,body.present .stephint{display:none!important}
+body.present.rail{padding-left:0}
+body.present .sec:not(.pcur){display:none!important}
+body.present .sec.pcur{min-height:100vh;min-height:100dvh}
+body.present .sec .tnotes:not([open]){display:none}
+body.present .stepbar{top:calc(env(safe-area-inset-top) + 10px)}
+body.present .sec.pal::after{display:none}
+@media (min-width:1200px){html:has(body.present){font-size:18px}}   /* a little larger for a room */
+.presbar{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:2px;
+  padding:4px;border-radius:999px;background:color-mix(in srgb,var(--paper) 90%,transparent);color:var(--ink);border:.5px solid var(--hair);box-shadow:0 6px 24px rgba(0,0,0,.2)}
+@media (prefers-reduced-transparency:no-preference){.presbar{-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4)}}
+.presbar[hidden]{display:none}
+.presbar button{min-width:44px;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--red);font:inherit;font-size:1.6rem;line-height:1;cursor:pointer}
+.presbar .pexit{font-size:1.1rem;color:var(--ink-2)}
+.presbar button:active{opacity:.55}
+@media (hover:hover) and (pointer:fine){.presbar button:hover{background:var(--wash)}}
+.presbar .pcount{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums;font-size:.9375rem;color:var(--ink-2)}
+@media print{.presbar,.presbtn,.presgo{display:none!important}}
+body.present .sec.pcur{padding-bottom:96px}

@@ -10,7 +10,7 @@
   var loadAll = /[?&]all/.test(location.search);
   function each(list, fn){ Array.prototype.forEach.call(list, fn); }
   var T = Object.assign({next: 'Next Step', over: 'Start Over', nextAria: 'Next step, {n} of {m}', overAria: 'Start over', step: 'Step {n} of {m}',
-    back: 'Back to the start', fail: '“{x}” didn’t load.', failHint: 'Check your connection, then try again.', retry: 'Try Again', of: 'of', updated: 'New version ready.', reload: 'Reload', dismiss: 'Dismiss', cont: 'Continue: Part {n} · {t}'}, window.UI_TEXT || {});
+    back: 'Back to the start', fail: '“{x}” didn’t load.', failHint: 'Check your connection, then try again.', retry: 'Try Again', of: 'of', updated: 'New version ready.', reload: 'Reload', dismiss: 'Dismiss', cont: 'Continue: Part {n} · {t}', ppart: 'Part {n} of {m}: {t}'}, window.UI_TEXT || {});
   function fmt(t, o){ return t.replace(/\{(\w+)\}/g, function(_, k){ return o[k]; }); }
   function barH(){ return navbar.getBoundingClientRect().height; }
 
@@ -313,7 +313,8 @@
   function track(){
     ticking = false;
     var line = barH() + window.innerHeight * 0.3, cur = secs[0];
-    for (var i = 0; i < secs.length; i++) { if (secs[i].getBoundingClientRect().top <= line) cur = secs[i]; else break; }
+    if (typeof pres !== 'undefined' && pres && pres.sec) cur = pres.sec;
+    else for (var i = 0; i < secs.length; i++) { if (secs[i].getBoundingClientRect().top <= line) cur = secs[i]; else break; }
     var h = document.documentElement.scrollHeight - window.innerHeight;
     progEl.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, window.scrollY / h) : 0) + ')';
     if (cur.id === curKey) return;
@@ -325,6 +326,7 @@
     var cs = getComputedStyle(cur);
     ['--paper', '--ink', '--ink-2', '--ink-3', '--red', '--hair', '--wash', '--on-accent'].forEach(function(v){ navbar.style.setProperty(v, cs.getPropertyValue(v)); });
     navbar.style.setProperty('--bar', 'color-mix(in srgb,' + cs.getPropertyValue('--paper') + ' 86%,transparent)');
+    var pb = document.querySelector('.presbar'); if (pb) ['--paper', '--ink', '--ink-2', '--red', '--hair'].forEach(function(v){ pb.style.setProperty(v, cs.getPropertyValue(v)); });
     var dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     var tc = document.querySelector('meta[name="theme-color"]' + (dark ? '[media*="dark"]' : '[media*="light"]'));
     if (tc) tc.setAttribute('content', cur.getAttribute(dark ? 'data-skyd' : 'data-sky'));
@@ -335,7 +337,7 @@
   // ── keep your place when the window is resized or the phone is rotated: remember the part and how far into it you are
   var anchor = null, resizing = false;
   function saveAnchor(){
-    if (resizing) return;
+    if (resizing || (typeof pres !== 'undefined' && pres)) return;
     var line = barH() + 1;
     for (var i = 0; i < secs.length; i++) { var r = secs[i].getBoundingClientRect(); if (r.bottom > line) { anchor = {sec: secs[i], frac: (line - r.top) / Math.max(1, r.height)}; return; } }
   }
@@ -452,6 +454,84 @@
     var seen = null; try { seen = localStorage.getItem('bk101.help'); } catch (e) {}
     if (!seen && !loadAll) setTimeout(function(){ openHelp(); }, 600);
   }
+
+  // ── full-screen slideshow: one part at a time. Next = the sky → the lesson → each step → more below → the next part.
+  // Uses the chosen language, business and palettes; Esc, ✕ or leaving full screen ends it and returns to that part.
+  var pbar = document.querySelector('.presbar'), plive = document.getElementById('preslive'), pres = null;
+  function pScroll(v){ window.scrollTo({top: Math.max(0, v), behavior: reduce ? 'auto' : 'smooth'}); }
+  function presShow(sec, atEnd){
+    if (pres.sec) pres.sec.classList.remove('pcur');
+    pres.sec = sec; sec.classList.add('pcur');
+    window.scrollTo(0, 0);
+    load(sec).then(function(){
+      if (atEnd) window.scrollTo(0, document.documentElement.scrollHeight);
+      curKey = null; track();
+      pbar.querySelector('.pcount').textContent = sec.getAttribute('data-n') + ' / ' + total;
+      plive.textContent = fmt(T.ppart, {n: sec.getAttribute('data-n'), m: total, t: sec.getAttribute('data-title')});
+    });
+    var i = secs.indexOf(sec); if (secs[i + 1]) load(secs[i + 1]);
+    if (history.replaceState) history.replaceState(null, '', '#' + sec.id);
+  }
+  function pNext(){
+    var sec = pres.sec, y = window.scrollY, vh = window.innerHeight, lede = sec.querySelector('.lede');
+    var ledeTop = lede ? lede.getBoundingClientRect().top + y : 0;
+    var maxY = document.documentElement.scrollHeight - vh;
+    if (lede && ledeTop - y > vh * 0.45 && y < maxY - 4) { pScroll(Math.min(maxY, ledeTop - 12)); return; }   // the sky → the lesson (if it is not on screen yet)
+    if (sec._max && sec._step < sec._max) { paint(sec, sec._step + 1); showNew(sec); return; }    // the next step
+    var bottom = document.documentElement.scrollHeight - vh;
+    if (y < bottom - 8) { pScroll(Math.min(bottom, y + vh * 0.8)); return; }                      // more of this part
+    var i = secs.indexOf(sec); if (secs[i + 1]) presShow(secs[i + 1]);                           // the next part
+  }
+  function pPrev(){
+    var sec = pres.sec, y = window.scrollY;
+    if (sec._max && sec._step > 0) { paint(sec, sec._step - 1); return; }
+    if (y > 8) { pScroll(y - window.innerHeight * 0.8); return; }
+    var i = secs.indexOf(sec); if (secs[i - 1]) presShow(secs[i - 1], true);
+  }
+  function presStart(){
+    if (pres || !pbar) return;
+    if (document.body.classList.contains('nav-open')) closeNav(false);
+    pres = {back: document.activeElement, fs: false};
+    document.body.classList.add('present'); pbar.hidden = false;
+    var el = document.documentElement, rq = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (rq) { try { var r = rq.call(el); if (r && r.catch) r.catch(function(){}); } catch (e) {} }
+    presShow(document.getElementById(curKey || secs[0].id) || secs[0]);
+    pbar.querySelector('.pnext').focus({preventScroll: true});
+  }
+  function presStop(){
+    if (!pres) return;
+    var sec = pres.sec; sec.classList.remove('pcur'); pres = null;
+    document.body.classList.remove('present'); pbar.hidden = true;
+    var fe = document.fullscreenElement || document.webkitFullscreenElement, ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (fe && ex) { try { var r = ex.call(document); if (r && r.catch) r.catch(function(){}); } catch (e) {} }
+    requestAnimationFrame(function(){ goTo(sec.id, true); });
+  }
+  function fsChange(){ var fe = document.fullscreenElement || document.webkitFullscreenElement; if (!pres) return; if (fe) pres.fs = true; else if (pres.fs) presStop(); }
+  document.addEventListener('fullscreenchange', fsChange); document.addEventListener('webkitfullscreenchange', fsChange);
+  each(document.querySelectorAll('.presbtn, .presgo'), function(b){ b.addEventListener('click', presStart); });
+  if (pbar) {
+    pbar.querySelector('.pnext').addEventListener('click', function(){ pNext(); });
+    pbar.querySelector('.pprev').addEventListener('click', function(){ pPrev(); });
+    pbar.querySelector('.pexit').addEventListener('click', presStop);
+  }
+  document.addEventListener('keydown', function(ev){
+    if (!pres || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    var onCtl = /BUTTON|A|SUMMARY|INPUT|TEXTAREA|SELECT/.test(ev.target.tagName) && !ev.target.closest('.presbar');
+    var k = ev.key;
+    if (k === 'Escape') { ev.preventDefault(); presStop(); }
+    else if (k === 'ArrowRight' || k === 'PageDown' || ((k === ' ' || k === 'Enter') && !onCtl)) { ev.preventDefault(); ev.stopImmediatePropagation(); pNext(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp') { ev.preventDefault(); ev.stopImmediatePropagation(); pPrev(); }
+    else if (k === 'Home') { ev.preventDefault(); presShow(secs[0]); }
+    else if (k === 'End') { ev.preventDefault(); presShow(secs[secs.length - 1]); }
+    else if (k === 'n' || k === 'N') { var d = pres.sec.querySelector('.tnotes'); if (d) { d.open = !d.open; if (d.open) pScroll(d.getBoundingClientRect().top + window.scrollY - 20); } }
+  }, true);
+  var tx = 0, ty = 0;   // swipe left / right on touch screens
+  document.addEventListener('touchstart', function(ev){ if (pres && ev.touches.length === 1) { tx = ev.touches[0].clientX; ty = ev.touches[0].clientY; } }, {passive: true});
+  document.addEventListener('touchend', function(ev){
+    if (!pres || !ev.changedTouches.length) return;
+    var dx = ev.changedTouches[0].clientX - tx, dy = ev.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < 45) { if (dx < 0) pNext(); else pPrev(); }
+  }, {passive: true});
 
   // open at the part named in the address (e.g. #dep)
   var start = (location.hash || '').slice(1);
