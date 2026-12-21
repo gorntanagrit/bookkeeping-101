@@ -1044,4 +1044,7 @@ body.present .sec.pcur{padding-bottom:96px}
 .brow.neg .bt i{background:color-mix(in srgb,var(--ink) 30%,transparent)}
 @media (prefers-reduced-motion:no-preference){.sec .brow.on.cue .bt i{animation:bargrow .7s var(--ease-out) both;transform-origin:left}.sec .brow.neg.on.cue .bt i{transform-origin:right}}
 @keyframes bargrow{from{transform:scaleX(0)}}
-@media (max-width:480px){.brow{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto;gap:8px;font-size:.875rem}.brow b{min-width:0}}
+@media (max-width:480px){.bridge{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto;column-gap:8px}.brow{gap:8px;font-size:.875rem}.brow b{min-width:0}}
+/* cash flow waterfall: outflows and a negative total grow from the right, toward the zero line */
+.brow.pos .bt i{background:color-mix(in srgb,var(--ink) 72%,transparent)}
+@media (prefers-reduced-motion:no-preference){.sec .brow.lt.on.cue .bt i{transform-origin:right}}

@@ -680,7 +680,8 @@ svg.depchart.compact{display:none}
 svg.depchart.compact .xl,svg.depchart.compact .lbl,svg.depchart.compact .lbl2,svg.depchart.compact .tip text{font-size:0.75rem}
 
 /* EBITDA / EBIT bridge (for management) */
-.bridge{border-top:1px solid var(--ink);margin-top:6px}
+.bridge{border-top:1px solid var(--ink);margin-top:6px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;column-gap:12px}
+.bridge>.brow{grid-column:1/-1;grid-template-columns:subgrid}   /* every row shares one amount column, so bars line up on one scale */
 .brow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:12px;padding:5px 0;border-bottom:1px solid var(--hair);font-family:var(--sans);font-size:0.9375rem;color:var(--ink-2)}
 .brow .bl small{font-family:"SF Mono",Menlo,monospace;font-size:.82em;color:var(--ink-3);margin-left:5px}
 .brow .bt{position:relative;height:12px}
@@ -697,3 +698,7 @@ svg.depchart.compact .xl,svg.depchart.compact .lbl,svg.depchart.compact .lbl2,sv
 .emap{list-style:none;margin:0 0 10px;padding:0}
 .emap li{padding:7px 0;border-bottom:1px solid var(--hair);font-family:var(--sans);font-size:0.8438rem;line-height:1.45;color:var(--ink-2)}
 .emap li b{display:block;color:var(--ink);font-size:0.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}
+/* cash flow waterfall (for management): inflows dark, outflows light, a dashed zero line */
+.brow.pos .bt i{background:var(--ink-2)}
+.bridge.cfw .bt::before{content:"";position:absolute;top:-6px;bottom:-6px;left:calc(var(--z) * 1%);border-left:1px dashed var(--ink-3);opacity:.7}
+.ebm b small{font-size:.48em;letter-spacing:0;white-space:nowrap}
