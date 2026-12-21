@@ -678,3 +678,22 @@ svg.depchart .sq{fill:var(--red);opacity:.3}
 .sim{position:relative}
 svg.depchart.compact{display:none}
 svg.depchart.compact .xl,svg.depchart.compact .lbl,svg.depchart.compact .lbl2,svg.depchart.compact .tip text{font-size:0.75rem}
+
+/* EBITDA / EBIT bridge (for management) */
+.bridge{border-top:1px solid var(--ink);margin-top:6px}
+.brow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;gap:12px;padding:5px 0;border-bottom:1px solid var(--hair);font-family:var(--sans);font-size:0.9375rem;color:var(--ink-2)}
+.brow .bl small{font-family:"SF Mono",Menlo,monospace;font-size:.82em;color:var(--ink-3);margin-left:5px}
+.brow .bt{position:relative;height:12px}
+.brow .bt i{position:absolute;top:0;bottom:0;left:calc(var(--a) * 1%);width:max(2px,calc(var(--w) * 1%));background:var(--ink-3)}
+.brow.tot{color:var(--ink);font-weight:600}.brow.tot .bt i{background:var(--ink)}
+.brow.neg .bt i{background:rgba(120,110,100,.35)}
+.brow.key{color:var(--red);font-weight:700;border-bottom-color:var(--red)}.brow.key .bt i{background:var(--red)}
+.brow.key b{font-family:var(--display);font-weight:400;font-size:1.375rem}
+.brow b{font-variant-numeric:tabular-nums;text-align:right;min-width:7.2em}
+.ebm{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);margin-bottom:12px}
+.ebm div{padding:8px 10px 6px 0}
+.ebm span{display:block;font-family:var(--sans);font-size:0.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3)}
+.ebm b{font-family:var(--display);font-size:2.125rem;font-weight:400;color:var(--red)}
+.emap{list-style:none;margin:0 0 10px;padding:0}
+.emap li{padding:7px 0;border-bottom:1px solid var(--hair);font-family:var(--sans);font-size:0.8438rem;line-height:1.45;color:var(--ink-2)}
+.emap li b{display:block;color:var(--ink);font-size:0.75rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}

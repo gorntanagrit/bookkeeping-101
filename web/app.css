@@ -902,6 +902,8 @@ p,li,dd,.fdef{text-wrap:pretty}
   .sec>.hero{padding-bottom:16px}
 }
 @media (min-width:900px){.hero .hero-top{position:static}.hero .vert{z-index:3}}
+/* phones: the hero top grows with the sun/moon altitude so a high disc never reaches the big number (the Thai vertical word lies sideways, so it is shorter than the English stack and no longer holds the sky down) */
+@media (max-width:899px){.hero .hero-top{min-height:calc(66px + max(0, var(--a1, 0)) * 56px)}}
 /* D4 · two callout styles instead of eight. Neutral (.note): a 2 px muted bar on a faint tint. Key (.flag, the families' "Watch out"
    tip, "But"): a 2 px accent bar on a 6% accent tint. Same padding and corners; the label always sits on its own small-caps line;
    two notes in a row read as one box. The up/down cards keep their meaning in the same shape. */
@@ -1038,3 +1040,8 @@ body.present .sec.pal::after{display:none}
 .presbar .pcount{min-width:4.6em;text-align:center;font-variant-numeric:tabular-nums;font-size:.9375rem;color:var(--ink-2)}
 @media print{.presbar,.presbtn,.presgo{display:none!important}}
 body.present .sec.pcur{padding-bottom:96px}
+/* EBITDA bridge on the web: bars grow when their step appears (deductions come off the right end); neutral bars from the palette */
+.brow.neg .bt i{background:color-mix(in srgb,var(--ink) 30%,transparent)}
+@media (prefers-reduced-motion:no-preference){.sec .brow.on.cue .bt i{animation:bargrow .7s var(--ease-out) both;transform-origin:left}.sec .brow.neg.on.cue .bt i{transform-origin:right}}
+@keyframes bargrow{from{transform:scaleX(0)}}
+@media (max-width:480px){.brow{grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr) auto;gap:8px;font-size:.875rem}.brow b{min-width:0}}
